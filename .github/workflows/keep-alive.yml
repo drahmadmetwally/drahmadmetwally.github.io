@@ -1,0 +1,25 @@
+name: clinic keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the clinic database so the free project does not pause
+        run: |
+          code=$(curl -sS -o /tmp/rpc.json -w "%{http_code}" \
+            -X POST "https://fvlkeomtmogvkiernzdb.supabase.co/rest/v1/rpc/public_taken_slots" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2bGtlb210bW9ndmtpZXJuemRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTc3NTIsImV4cCI6MjExMTc5Mzc1Mn0.ObI4DAouHb3gL1PJil0g0vGsoJDnP7x7Emf_VoXcB3k" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2bGtlb210bW9ndmtpZXJuemRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTc3NTIsImV4cCI6MjExMTc5Mzc1Mn0.ObI4DAouHb3gL1PJil0g0vGsoJDnP7x7Emf_VoXcB3k" \
+            -H "Content-Type: application/json" \
+            --data "{\"d\":\"$(date -u +%F)\"}")
+          echo "HTTP $code"
+          head -c 300 /tmp/rpc.json; echo
+          test "$code" = "200"
