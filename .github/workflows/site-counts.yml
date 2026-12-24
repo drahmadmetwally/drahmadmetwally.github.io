@@ -1,0 +1,29 @@
+name: site-counts
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Video counts must agree on the homepage
+        run: |
+          set -eu
+          STAT=$(grep -o '<b>[0-9]\+</b><span>فيديوهات على يوتيوب' index.html | grep -o '[0-9]\+' | head -1 || true)
+          BTN=$(grep -o 'كل الفيديوهات ([0-9]\+)' index.html | grep -o '[0-9]\+' | head -1 || true)
+          CARDS=$(grep -c 'class="vcard' videos.html || true)
+          echo "stat card: $STAT"
+          echo "button:    $BTN"
+          echo "cards in videos.html: $CARDS (informational)"
+          if [ -z "$STAT" ] || [ -z "$BTN" ]; then
+            echo "::error::Could not find the video count in the stat card or the button. Update this check with the pipeline."
+            exit 1
+          fi
+          if [ "$STAT" != "$BTN" ]; then
+            echo "::error::Video counts disagree: stat card says $STAT, button says $BTN. Both must be updated in the same step."
+            exit 1
+          fi
+          echo "OK: both say $STAT"
