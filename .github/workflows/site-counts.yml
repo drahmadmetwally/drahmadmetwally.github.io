@@ -26,4 +26,8 @@ jobs:
             echo "::error::Video counts disagree: stat card says $STAT, button says $BTN. Both must be updated in the same step."
             exit 1
           fi
-          echo "OK: both say $STAT"
+          if [ "$STAT" != "$CARDS" ]; then
+            echo "::error::Card count drifted: homepage says $STAT, videos.html has $CARDS cards. The stat, the button and the cards go in one commit."
+            exit 1
+          fi
+          echo "OK: stat $STAT, button $BTN, cards $CARDS"
