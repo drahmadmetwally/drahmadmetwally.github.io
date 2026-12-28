@@ -15,11 +15,19 @@ jobs:
           STAT=$(grep -o '<b>[0-9]\+</b><span>فيديوهات على يوتيوب' index.html | grep -o '[0-9]\+' | head -1 || true)
           BTN=$(grep -o 'كل الفيديوهات ([0-9]\+)' index.html | grep -o '[0-9]\+' | head -1 || true)
           CARDS=$(grep -c 'class="vcard' videos.html || true)
+          AR=$(grep -o 'Arabic channel · [0-9]\+' videos.html | grep -o '[0-9]\+' | head -1 || true)
+          EN=$(grep -o 'القناة الإنجليزية · [0-9]\+' videos.html | grep -o '[0-9]\+' | head -1 || true)
+          ST=$(grep -o 'Stories · [0-9]\+' videos.html | grep -o '[0-9]\+' | head -1 || true)
           echo "stat card: $STAT"
           echo "button:    $BTN"
-          echo "cards in videos.html: $CARDS (informational)"
+          echo "cards in videos.html: $CARDS"
+          echo "sections: Arabic $AR, English $EN, Stories $ST"
           if [ -z "$STAT" ] || [ -z "$BTN" ]; then
             echo "::error::Could not find the video count in the stat card or the button. Update this check with the pipeline."
+            exit 1
+          fi
+          if [ -z "$AR" ] || [ -z "$EN" ] || [ -z "$ST" ]; then
+            echo "::error::Could not find one of the section counts in videos.html (Arabic, English, Stories). Update this check with the pipeline."
             exit 1
           fi
           if [ "$STAT" != "$BTN" ]; then
@@ -30,4 +38,9 @@ jobs:
             echo "::error::Card count drifted: homepage says $STAT, videos.html has $CARDS cards. The stat, the button and the cards go in one commit."
             exit 1
           fi
-          echo "OK: stat $STAT, button $BTN, cards $CARDS"
+          SUM=$((AR + EN + ST))
+          if [ "$SUM" != "$CARDS" ]; then
+            echo "::error::Section counts drifted: Arabic $AR + English $EN + Stories $ST = $SUM, but videos.html has $CARDS cards. The section counts move in the same commit as the card."
+            exit 1
+          fi
+          echo "OK: stat $STAT, button $BTN, cards $CARDS, sections $AR+$EN+$ST=$SUM"
