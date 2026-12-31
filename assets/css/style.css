@@ -199,3 +199,79 @@ footer a.f:hover{color:var(--tx)}
   .fgrid{grid-template-columns:1fr}
   .hero{padding-top:130px}
 }
+
+/* ============================================================
+   Motion layer — motion (vanilla) + number-flow + bezier-easing
+   Reveal states, spotlight cards, magnetic buttons, reading bar,
+   animated stats, accordion. Everything degrades to the plain page.
+   ============================================================ */
+/* reveals are driven by JS (motion); CSS only owns the hidden state */
+.rv{transform:none;transition:none;opacity:0}
+.rv.in{opacity:1}
+html:not(.mo) .rv{opacity:1}            /* no JS: content always visible */
+
+/* animated numbers */
+.stat b number-flow{display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+number-flow{font-variant-numeric:tabular-nums}
+
+/* spotlight cards (ported from Magic UI's spotlight card) */
+.card.spot,.ccard.spot,.stat.spot{position:relative;overflow:hidden}
+.card.spot::after,.ccard.spot::after,.stat.spot::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(216,177,106,.13),transparent 62%);
+}
+.card.spot:hover::after,.ccard.spot:hover::after,.stat.spot:hover::after{opacity:1}
+.card.spot:hover{border-color:rgba(216,177,106,.45)}
+
+/* magnetic buttons */
+.mag{will-change:transform}
+.mag:active{filter:brightness(.96)}
+
+/* slow gold sweep on the hero heading (ported from Magic UI's shimmer text) */
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 .gold{
+    background-image:linear-gradient(100deg,var(--gold) 0%,var(--gold2) 38%,#fff6df 50%,var(--gold2) 62%,var(--gold) 100%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+    animation:goldSweep 11s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  @keyframes goldSweep{0%,72%{background-position:100% 0}100%{background-position:-60% 0}}
+  .portrait .ring{animation:floaty 9s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .stat b{transition:color .25s ease}
+  .stat:hover b{color:var(--gold2)}
+}
+
+/* section headings rise in */
+h2.sec{will-change:transform,opacity}
+
+/* reading progress bar on article pages */
+.readbar{position:fixed;top:0;right:0;left:0;height:2.5px;z-index:61;pointer-events:none;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transform:scaleX(0);transform-origin:right center;opacity:.9;
+  box-shadow:0 0 12px rgba(216,177,106,.5)}
+
+/* mobile menu: slide instead of pop */
+@media(max-width:720px){
+  .nav nav{display:flex!important;flex-direction:column;position:fixed;top:70px;right:0;left:0;
+    background:#0a1829;border-bottom:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.6);
+    padding:14px 22px 22px;gap:2px;
+    opacity:0;transform:translateY(-10px);visibility:hidden;pointer-events:none;
+    transition:opacity .24s ease,transform .24s cubic-bezier(.22,.7,.28,1),visibility .24s}
+  .nav nav.open{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+}
+
+/* accordion: JS animates height, so keep the box clean */
+details .ans{overflow:hidden}
+
+/* keyboard focus that matches the design */
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{
+  outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* reduced motion: everything simply present */
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important}
+  .hero h1 .gold{animation:none}
+  .portrait .ring{animation:none}
+  .readbar{display:none}
+  .card.spot::after{display:none}
+}
